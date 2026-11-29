@@ -5,5 +5,8 @@
     <Setting Name="GoalMinutes" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">360</Value>
     </Setting>
+    <Setting Name="MusicUrl" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
   </Settings>
 </SettingsFile>

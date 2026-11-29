@@ -34,5 +34,17 @@ namespace TaskMain.Properties {
                 this["GoalMinutes"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string MusicUrl {
+            get {
+                return ((string)(this["MusicUrl"]));
+            }
+            set {
+                this["MusicUrl"] = value;
+            }
+        }
     }
 }

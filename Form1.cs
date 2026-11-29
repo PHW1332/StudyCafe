@@ -78,8 +78,18 @@ namespace TaskMain
             {
                 await webView21.EnsureCoreWebView2Async();
                 webView21.CoreWebView2.WebMessageReceived += OnMessage;
-                string path = Path.Combine(Application.StartupPath, "ui", "index.html");
-                webView21.CoreWebView2.Navigate(new Uri(path).AbsoluteUri);
+
+                // 페이지가 다 뜨면 저장된 음악 링크를 한 번 보냄
+                webView21.CoreWebView2.NavigationCompleted += (s2, e2) =>
+                {
+                    PostToWeb("music:" + Properties.Settings.Default.MusicUrl);
+                };
+
+                // ui 폴더를 https://app.local 이라는 가짜 주소로 연다
+                string uiFolder = Path.Combine(Application.StartupPath, "ui");
+                webView21.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                    "app.local", uiFolder, CoreWebView2HostResourceAccessKind.Allow);
+                webView21.CoreWebView2.Navigate("https://app.local/index.html");
             };
         }
 
@@ -161,10 +171,13 @@ namespace TaskMain
             dialogOpen = true;
             Form2 setting = new Form2();
             setting.GoalMinutes = Properties.Settings.Default.GoalMinutes;
+            setting.MusicUrl = Properties.Settings.Default.MusicUrl;
             if (setting.ShowDialog(this) == DialogResult.OK)
             {
+                Properties.Settings.Default.MusicUrl = setting.MusicUrl;
                 Properties.Settings.Default.GoalMinutes = setting.GoalMinutes;
                 Properties.Settings.Default.Save();
+                PostToWeb("music:" + setting.MusicUrl);
             }
             dialogOpen = false;
         }

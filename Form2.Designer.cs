@@ -37,10 +37,12 @@
             this.groupBox1 = new System.Windows.Forms.GroupBox();
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
+            this.groupBox2 = new System.Windows.Forms.GroupBox();
+            this.txtMusicUrl = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.numHours)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numMinutes)).BeginInit();
             this.groupBox1.SuspendLayout();
+            this.groupBox2.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnApply
@@ -50,7 +52,7 @@
             this.btnApply.FlatAppearance.BorderSize = 0;
             this.btnApply.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnApply.ForeColor = System.Drawing.SystemColors.ButtonFace;
-            this.btnApply.Location = new System.Drawing.Point(175, 112);
+            this.btnApply.Location = new System.Drawing.Point(175, 185);
             this.btnApply.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnApply.Name = "btnApply";
             this.btnApply.Size = new System.Drawing.Size(86, 29);
@@ -64,7 +66,7 @@
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
-            this.btnCancel.Location = new System.Drawing.Point(267, 112);
+            this.btnCancel.Location = new System.Drawing.Point(267, 185);
             this.btnCancel.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(86, 29);
@@ -154,16 +156,27 @@
             this.label3.TabIndex = 7;
             this.label3.Text = "하루 목표";
             // 
-            // checkBox1
+            // groupBox2
             // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Location = new System.Drawing.Point(22, 118);
-            this.checkBox1.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(91, 19);
-            this.checkBox1.TabIndex = 2;
-            this.checkBox1.Text = "checkBox1";
-            this.checkBox1.UseVisualStyleBackColor = true;
+            this.groupBox2.Controls.Add(this.txtMusicUrl);
+            this.groupBox2.Location = new System.Drawing.Point(21, 101);
+            this.groupBox2.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.groupBox2.Name = "groupBox2";
+            this.groupBox2.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.groupBox2.Size = new System.Drawing.Size(331, 76);
+            this.groupBox2.TabIndex = 9;
+            this.groupBox2.TabStop = false;
+            this.groupBox2.Text = "배경음악";
+            // 
+            // txtMusicUrl
+            // 
+            this.txtMusicUrl.Location = new System.Drawing.Point(13, 31);
+            this.txtMusicUrl.Name = "txtMusicUrl";
+            this.txtMusicUrl.Size = new System.Drawing.Size(303, 22);
+            this.txtMusicUrl.TabIndex = 0;
+            this.txtMusicUrl.Text = "재생할 배경 음악의 URL을 입력하세요(Youtube)";
+            this.txtMusicUrl.Enter += new System.EventHandler(this.txtMusicUrl_Enter);
+            this.txtMusicUrl.Leave += new System.EventHandler(this.txtMusicUrl_Leave);
             // 
             // Form2
             // 
@@ -172,9 +185,9 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(245)))), ((int)(((byte)(235)))));
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(375, 156);
+            this.ClientSize = new System.Drawing.Size(375, 238);
+            this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
-            this.Controls.Add(this.checkBox1);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.btnApply);
             this.Font = new System.Drawing.Font("나눔고딕", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(129)));
@@ -191,8 +204,9 @@
             ((System.ComponentModel.ISupportInitialize)(this.numMinutes)).EndInit();
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
+            this.groupBox2.ResumeLayout(false);
+            this.groupBox2.PerformLayout();
             this.ResumeLayout(false);
-            this.PerformLayout();
 
         }
 
@@ -207,6 +221,7 @@
         private System.Windows.Forms.GroupBox groupBox1;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.CheckBox checkBox1;
+        private System.Windows.Forms.GroupBox groupBox2;
+        private System.Windows.Forms.TextBox txtMusicUrl;
     }
 }
