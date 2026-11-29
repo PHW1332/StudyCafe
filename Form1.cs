@@ -84,6 +84,11 @@ namespace TaskMain
         private void OnMessage(object sender, CoreWebView2WebMessageReceivedEventArgs e)
         {
             String message = e.TryGetWebMessageAsString();
+            if (message.StartsWith("subject:"))
+            {
+                timer.ChangeSubject(message.Substring("subject:".Length));
+                return;   // 처리했으니 아래 switch로 안 내려가게
+            }
             switch (message)
             {
                 case "openSettings":
