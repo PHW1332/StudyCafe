@@ -502,6 +502,11 @@
             font-size: 13px;
         }
 
+        #btnStats {
+            padding: 2px 8px;
+            font-size: 12px;
+        }
+
         .pomodoro-on #time {
             font-size: 30px;
         }
@@ -535,6 +540,7 @@
             font-size: 13px;
         }
 
+
         #iconBar svg {
             width: 16px;
             height: 16px;
@@ -561,8 +567,7 @@
             <div class="card-header">
                 <span class="status" id="timerStatus" aria-live="polite">대기</span>
                 <select id="subject" aria-label="과목">
-                    <option value="" selected disabled>과목 선택</option>
-                    <option value="국어">국어</option>
+                    <option value="국어" selected>국어</option>
                     <option value="영어">영어</option>
                     <option value="수학">수학</option>
                 </select>
@@ -592,7 +597,10 @@
             <div class="weekly-section">
                 <div class="row">
                     <h3>이번 주</h3>
-                    <span class="small" id="weekTotal"></span>
+                    <span>
+                        <span class="small" id="weekTotal"></span>
+                        <button class="quiet-button" id="btnStats" type="button">자세히</button>
+                    </span>
                 </div>
                 <div id="chart" aria-hidden="true"></div>
                 <div id="days">
@@ -820,7 +828,9 @@
         document.getElementById("subject").addEventListener("change", function (event) {
             sendMessage("subject:" + event.target.value);
         });
-
+        document.getElementById("btnStats").addEventListener("click", function () {
+            sendMessage("openStats");
+        });
         const btnFocus = document.getElementById("btnFocus");
         btnFocus.addEventListener("click", function () {
             sendMessage("focus:toggle");

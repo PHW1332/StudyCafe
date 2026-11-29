@@ -10,6 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
+
 namespace TaskMain
 {
     public partial class Form1 : Form
@@ -20,6 +21,7 @@ namespace TaskMain
         private FocusModeControl focus = new FocusModeControl();
         private StudyDatabase db = new StudyDatabase();
         private int[] weekSeconds = new int[7];   // DB에서 읽은 이번 주 요일별 초 (월=0)
+        private DateTime loadedDate = DateTime.Today;
         private bool dialogOpen = false;   // 설정창 열 때도 '창 이탈'로 잡히는 것 방지
         public Form1()
         {
@@ -98,7 +100,7 @@ namespace TaskMain
                     }
                 case "timer:start":
                     {
-                        timer.Start("수학");
+                        timer.Start();
                         break;
                     }
                 case "timer:pause":
@@ -141,6 +143,11 @@ namespace TaskMain
                         focus.ToggleFocusMode();
                         break; 
                     }
+                case "openStats":
+                    {
+                        BeginInvoke(new Action(OpenStats));
+                        break;
+                    }
                 default:
                     {
                         MessageBox.Show("JS가 보낸 메시지: " + e.TryGetWebMessageAsString());
@@ -168,6 +175,11 @@ namespace TaskMain
 
         private void timer1_Tick(object sender, EventArgs e)
         {
+            if (DateTime.Today != loadedDate)   // 날짜가 바뀌었으면
+            {
+                loadedDate = DateTime.Today;
+                weekSeconds = db.GetWeekSeconds(loadedDate);   // 새 날짜 기준으로 다시 읽기
+            }
             if (webView21.CoreWebView2 == null) return;
             String text = TimeSpan.FromSeconds(timer.GetElapsedSeconds()).ToString(@"hh\:mm\:ss");
             webView21.CoreWebView2.PostWebMessageAsString("time:" + text);
@@ -230,6 +242,28 @@ namespace TaskMain
                 hours[i] = (week[i] / 3600.0).ToString(System.Globalization.CultureInfo.InvariantCulture);
 
             PostToWeb("week:" + string.Join(",", hours));
+        }
+        private void OpenStats()
+        {
+            // 이번 주 기록에 지금 재고 있는 시간까지 더해서 넘김
+            int[] week = (int[])weekSeconds.Clone();
+            if (timer.State != TimerState.Stopped)
+                week[StudyStats.DayIndex(DateTime.Today)] += timer.GetElapsedSeconds();
+
+            dialogOpen = true;   // 집중 모드 창 이탈 판정 방지
+            StatsForm stats = new StatsForm();
+            stats.ShowData(week, Properties.Settings.Default.GoalMinutes);
+            Dictionary<string, int> subjects = db.GetSubjectSeconds(DateTime.Today);
+            if (timer.State != TimerState.Stopped)
+            {
+                string now = timer.CurrentSubject;
+                int before = subjects.ContainsKey(now) ? subjects[now] : 0;
+                subjects[now] = before + timer.GetElapsedSeconds();
+            }
+
+            stats.ShowSubjects(subjects);
+            stats.ShowDialog(this);
+            dialogOpen = false;
         }
         private void webView21_Click(object sender, EventArgs e)
         {

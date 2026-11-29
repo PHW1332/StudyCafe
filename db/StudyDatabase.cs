@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
 using System.IO;
@@ -213,6 +214,32 @@ namespace TaskMain
                         {
                             result[index] = Convert.ToInt32(reader.GetValue(1));
                         }
+                    }
+                }
+            }
+            return result;
+        }
+
+        public Dictionary<string, int> GetSubjectSeconds(DateTime date)
+        {
+            DateTime monday = WeekStart(date);
+            Dictionary<string, int> result = new Dictionary<string, int>();
+
+            using (SQLiteConnection connection = Open())
+            using (SQLiteCommand command = new SQLiteCommand(@"SELECT subjects.name, SUM(seconds)
+                FROM study_sessions
+                JOIN subjects
+                ON subjects.id = study_sessions.subject_id
+                WHERE started_at >= @from AND started_at <@to
+                GROUP BY subjects.name;", connection))
+            {
+                command.Parameters.AddWithValue("@from", Format(monday));
+                command.Parameters.AddWithValue("@to", Format(monday.AddDays(7)));
+                using (SQLiteDataReader reader = command.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        result[reader.GetString(0)] = Convert.ToInt32(reader.GetValue(1));
                     }
                 }
             }

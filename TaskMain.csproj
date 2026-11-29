@@ -87,8 +87,17 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="StatsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="StatsForm.Designer.cs">
+      <DependentUpon>StatsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="StudyGraph.cs" />
     <Compile Include="StudyTimer.cs" />
+    <Compile Include="SubjectBarsPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <EmbeddedResource Include="FocusModeControl.resx">
       <DependentUpon>FocusModeControl.cs</DependentUpon>
     </EmbeddedResource>
@@ -110,6 +119,9 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="StatsForm.resx">
+      <DependentUpon>StatsForm.cs</DependentUpon>
+    </EmbeddedResource>
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
