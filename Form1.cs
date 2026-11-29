@@ -17,8 +17,9 @@ namespace TaskMain
         private StudyTimer timer = new StudyTimer();
         private PomodoroForm pomo = new PomodoroForm();
         private bool pausedByPomodoro = false;
-        private int todaySavedSeconds = 0;   // 오늘 끝난 세션 합계 (DB 오기 전 임시)
         private FocusModeControl focus = new FocusModeControl();
+        private StudyDatabase db = new StudyDatabase();
+        private int[] weekSeconds = new int[7];   // DB에서 읽은 이번 주 요일별 초 (월=0)
         private bool dialogOpen = false;   // 설정창 열 때도 '창 이탈'로 잡히는 것 방지
         public Form1()
         {
@@ -42,10 +43,15 @@ namespace TaskMain
                     }
                 }
             };
+            weekSeconds = db.GetWeekSeconds(DateTime.Today);   // 켤 때 한 번 읽기
+
             timer.SessionEnded += (subject, start, seconds) =>
             {
-                todaySavedSeconds += seconds;
+                db.SaveSession(subject, start, start.AddSeconds(seconds));
+                weekSeconds = db.GetWeekSeconds(DateTime.Today);   // 저장했으니 다시 읽기
             };
+
+            FormClosing += (s, e) => timer.Stop();   // 공부 중에 창을 닫아도 저장
             Controls.Add(focus);    // 폼 위에 올려야 조원 코드가 창 이탈을 감지할 수 있음
             focus.SendToBack();     // 웹뷰 뒤에 숨김
 
@@ -167,6 +173,7 @@ namespace TaskMain
             SendPomoState();
             SendGoal();
             SendTimerState();
+            SendWeek();
         }
 
         private void SendPomoState()
@@ -185,7 +192,7 @@ namespace TaskMain
         {
             if (webView21.CoreWebView2 == null) return;
 
-            int today = todaySavedSeconds;
+            int today = weekSeconds[StudyStats.DayIndex(DateTime.Today)];
             if (timer.State != TimerState.Stopped)
                 today += timer.GetElapsedSeconds();   // 지금 돌고 있는 세션도 포함
 
@@ -206,6 +213,18 @@ namespace TaskMain
                          : timer.State == TimerState.Paused ? "paused"
                          : "idle";
             PostToWeb("state:" + state);
+        }
+        private void SendWeek()
+        {
+            int[] week = (int[])weekSeconds.Clone();
+            if (timer.State != TimerState.Stopped)
+                week[StudyStats.DayIndex(DateTime.Today)] += timer.GetElapsedSeconds();
+
+            string[] hours = new string[7];
+            for (int i = 0; i < 7; i++)
+                hours[i] = (week[i] / 3600.0).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+            PostToWeb("week:" + string.Join(",", hours));
         }
         private void webView21_Click(object sender, EventArgs e)
         {

@@ -766,8 +766,8 @@
             document.getElementById("weekTotal").textContent = "합계 " + formatDuration(total * 60);
         }
 
-        /* 실제 주간 기록을 연결하기 전까지 쓰는 예시 값 */
-        showWeek([2.4, 4.2, 3.3, 6, 4.8, 1.8, 3.6]);
+        /* C#이 DB 값을 보내기 전까지는 0 */
+        showWeek([0, 0, 0, 0, 0, 0, 0]);
         showGoal(0);
 
         /* ───── C#에서 오는 메시지 ───── */
@@ -795,6 +795,9 @@
             } else if (msg.startsWith("pomo:")) {
                 const parts = msg.split(":");   // ["pomo", "1500", "focus", "1", "on"]
                 showPomo(Number(parts[1]), parts[2] === "rest", Number(parts[3]), parts[4] === "on");
+            } else if (msg.startsWith("week:")) {
+                /* 월~일 공부 시간(시간 단위)을 쉼표로 구분해서 받음 */
+                showWeek(msg.slice(5).split(",").map(Number));
             } else if (msg.startsWith("goal:")) {
                 const parts = msg.split(":");   // ["goal", "퍼센트", "목표분"]
                 goalMinutes = Number(parts[2]);
