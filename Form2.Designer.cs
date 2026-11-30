@@ -86,7 +86,6 @@
             this.numHours.Name = "numHours";
             this.numHours.Size = new System.Drawing.Size(42, 22);
             this.numHours.TabIndex = 3;
-            this.numHours.ValueChanged += new System.EventHandler(this.numericUpDown1_ValueChanged);
             // 
             // numMinutes
             // 
@@ -100,7 +99,6 @@
             this.numMinutes.Name = "numMinutes";
             this.numMinutes.Size = new System.Drawing.Size(42, 22);
             this.numMinutes.TabIndex = 4;
-            this.numMinutes.ValueChanged += new System.EventHandler(this.numericUpDown2_ValueChanged);
             // 
             // label1
             // 

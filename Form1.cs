@@ -20,42 +20,46 @@ namespace TaskMain
         private bool pausedByPomodoro = false;
         private FocusModeControl focus = new FocusModeControl();
         private StudyDatabase db = new StudyDatabase();
-        private int[] weekSeconds = new int[7];   // DB에서 읽은 이번 주 요일별 초 (월=0)
+        private int[] weekSeconds = new int[7]; // 월~일 공부 시간(초)
         private DateTime loadedDate = DateTime.Today;
-        private bool dialogOpen = false;   // 설정창 열 때도 '창 이탈'로 잡히는 것 방지
+        private bool dialogOpen = false; // 팝업 열렸을 때 창 이탈 감지 방지
         public Form1()
         {
             InitializeComponent();
+
+            // 뽀모도로 휴식/집중 전환 시 공부 타이머 연동
             pomo.PhaseChanged += (isRest) =>
             {
                 if (isRest)
                 {
-                    if (timer.State == TimerState.Running)   // 공부 중이었을 때만
+                    if (timer.State == TimerState.Running)
                     {
-                        timer.Pause();                        // 휴식이니 공부 타이머 멈춤
-                        pausedByPomodoro = true;              // "뽀모도로가 멈췄다"고 기억
+                        timer.Pause();
+                        pausedByPomodoro = true;
                     }
                 }
                 else
                 {
-                    if (pausedByPomodoro)                     // 뽀모도로가 멈춘 경우에만
+                    if (pausedByPomodoro)
                     {
-                        timer.Start();                        // 다시 공부 시작
+                        timer.Start();
                         pausedByPomodoro = false;
                     }
                 }
             };
-            weekSeconds = db.GetWeekSeconds(DateTime.Today);   // 켤 때 한 번 읽기
+            weekSeconds = db.GetWeekSeconds(DateTime.Today);
 
             timer.SessionEnded += (subject, start, seconds) =>
             {
                 db.SaveSession(subject, start, start.AddSeconds(seconds));
-                weekSeconds = db.GetWeekSeconds(DateTime.Today);   // 저장했으니 다시 읽기
+                weekSeconds = db.GetWeekSeconds(DateTime.Today);
             };
 
-            FormClosing += (s, e) => timer.Stop();   // 공부 중에 창을 닫아도 저장
-            Controls.Add(focus);    // 폼 위에 올려야 조원 코드가 창 이탈을 감지할 수 있음
-            focus.SendToBack();     // 웹뷰 뒤에 숨김
+            FormClosing += (s, e) => timer.Stop();
+
+            // 집중 모드 창 이탈 감지를 위해 폼에 올리고 웹뷰 뒤에 배치
+            Controls.Add(focus);
+            focus.SendToBack();
 
             focus.OnFocusModeChanged += (isOn) =>
             {
@@ -79,13 +83,11 @@ namespace TaskMain
                 await webView21.EnsureCoreWebView2Async();
                 webView21.CoreWebView2.WebMessageReceived += OnMessage;
 
-                // 페이지가 다 뜨면 저장된 음악 링크를 한 번 보냄
                 webView21.CoreWebView2.NavigationCompleted += (s2, e2) =>
                 {
                     PostToWeb("music:" + Properties.Settings.Default.MusicUrl);
                 };
 
-                // ui 폴더를 https://app.local 이라는 가짜 주소로 연다
                 string uiFolder = Path.Combine(Application.StartupPath, "ui");
                 webView21.CoreWebView2.SetVirtualHostNameToFolderMapping(
                     "app.local", uiFolder, CoreWebView2HostResourceAccessKind.Allow);
@@ -99,7 +101,7 @@ namespace TaskMain
             if (message.StartsWith("subject:"))
             {
                 timer.ChangeSubject(message.Substring("subject:".Length));
-                return;   // 처리했으니 아래 switch로 안 내려가게
+                return;
             }
             switch (message)
             {
@@ -160,7 +162,6 @@ namespace TaskMain
                     }
                 default:
                     {
-                        MessageBox.Show("JS가 보낸 메시지: " + e.TryGetWebMessageAsString());
                         break;
                     }
             }
@@ -188,10 +189,10 @@ namespace TaskMain
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            if (DateTime.Today != loadedDate)   // 날짜가 바뀌었으면
+            if (DateTime.Today != loadedDate)
             {
                 loadedDate = DateTime.Today;
-                weekSeconds = db.GetWeekSeconds(loadedDate);   // 새 날짜 기준으로 다시 읽기
+                weekSeconds = db.GetWeekSeconds(loadedDate);
             }
             if (webView21.CoreWebView2 == null) return;
             String text = TimeSpan.FromSeconds(timer.GetElapsedSeconds()).ToString(@"hh\:mm\:ss");
@@ -224,7 +225,7 @@ namespace TaskMain
 
             int today = weekSeconds[StudyStats.DayIndex(DateTime.Today)];
             if (timer.State != TimerState.Stopped)
-                today += timer.GetElapsedSeconds();   // 지금 돌고 있는 세션도 포함
+                today += timer.GetElapsedSeconds();
 
             int goal = Properties.Settings.Default.GoalMinutes;
             int percent = StudyStats.GoalPercent(today, goal);
@@ -252,18 +253,17 @@ namespace TaskMain
 
             string[] hours = new string[7];
             for (int i = 0; i < 7; i++)
-                hours[i] = (week[i] / 3600.0).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                hours[i] = (week[i] / 3600.0).ToString();
 
             PostToWeb("week:" + string.Join(",", hours));
         }
         private void OpenStats()
         {
-            // 이번 주 기록에 지금 재고 있는 시간까지 더해서 넘김
             int[] week = (int[])weekSeconds.Clone();
             if (timer.State != TimerState.Stopped)
                 week[StudyStats.DayIndex(DateTime.Today)] += timer.GetElapsedSeconds();
 
-            dialogOpen = true;   // 집중 모드 창 이탈 판정 방지
+            dialogOpen = true;
             StatsForm stats = new StatsForm();
             stats.ShowData(week, Properties.Settings.Default.GoalMinutes);
             Dictionary<string, int> subjects = db.GetSubjectSeconds(DateTime.Today);
@@ -277,10 +277,6 @@ namespace TaskMain
             stats.ShowSubjects(subjects);
             stats.ShowDialog(this);
             dialogOpen = false;
-        }
-        private void webView21_Click(object sender, EventArgs e)
-        {
-
         }
     }
 }

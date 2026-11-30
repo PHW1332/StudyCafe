@@ -45,7 +45,6 @@
             this.webView21.Size = new System.Drawing.Size(1264, 681);
             this.webView21.TabIndex = 0;
             this.webView21.ZoomFactor = 1D;
-            this.webView21.Click += new System.EventHandler(this.webView21_Click);
             // 
             // timer1
             // 
@@ -60,7 +59,7 @@
             this.ClientSize = new System.Drawing.Size(1264, 681);
             this.Controls.Add(this.webView21);
             this.Name = "Form1";
-            this.Text = "Form1";
+            this.Text = "StudyCafe";
             this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.webView21)).EndInit();
             this.ResumeLayout(false);

@@ -217,17 +217,12 @@
 
         #subject {
             min-height: 30px;
-            padding: 2px 26px 2px 11px;
+            padding: 2px 10px;
             border-color: var(--border-color);
             border-radius: 15px;
             background-color: transparent;
             font-size: 13px;
             cursor: pointer;
-            appearance: none;
-            background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
-            background-position: right 14px center, right 9px center;
-            background-size: 5px 5px;
-            background-repeat: no-repeat;
         }
 
             #subject:hover {
@@ -241,6 +236,7 @@
 
         .clock {
             font-family: var(--font-num);
+            font-variant-numeric: tabular-nums;
             font-weight: 600;
             line-height: 1;
             letter-spacing: 0.01em;
@@ -602,13 +598,13 @@
             </button>
         </div>
         <div class="pomo-time-row">
-            <button class="outline-button step-button" id="btnMinus" type="button">−5</button>
+            <button class="outline-button step-button" id="btnMinus" type="button">-5</button>
             <span class="clock" id="pomoTime">25:00</span>
             <button class="outline-button step-button" id="btnPlus" type="button">+5</button>
         </div>
         <div id="pomoProgress" hidden><div id="pomoFill"></div></div>
         <div class="row pomo-meta">
-            <p class="small" id="Pomodoro">집중 25분 · 휴식 5분</p>
+            <p class="small" id="Pomodoro">집중 25분 / 휴식 5분</p>
             <span id="pomoDots" hidden></span>
         </div>
         <button class="outline-button" id="btnSkip" type="button" hidden>휴식 건너뛰기</button>
@@ -640,25 +636,21 @@
     <div id="ytHolder"><div id="ytPlayer"></div></div>
 
     <script>
-        const inWebView = Boolean(window.chrome && window.chrome.webview);
-
         function sendMessage(message) {
-        if (inWebView) {
-        window.chrome.webview.postMessage(message);
-        }
+            if (window.chrome && window.chrome.webview) {
+                window.chrome.webview.postMessage(message);
+            }
         }
 
-        // 공부 타이머 표시
+        // 공부 타이머
         function showStudyTime(text) {
-        const time = document.getElementById("time");
-        const cut = text.lastIndexOf(":");
-        time.textContent = cut > 0 ? text.slice(0, cut) : text;
-        if (cut > 0) {
-        const sec = document.createElement("span");
-        sec.className = "sec";
-        sec.textContent = text.slice(cut);
-        time.appendChild(sec);
-        }
+            const time = document.getElementById("time");
+            const cut = text.lastIndexOf(":");
+            if (cut > 0) {
+                time.innerHTML = text.slice(0, cut) + '<span class="sec">' + text.slice(cut) + '</span>';
+            } else {
+                time.textContent = text;
+            }
         }
 
         const btnStart = document.getElementById("btnStart");
@@ -668,86 +660,104 @@
         let leftWarning = false;
 
         function showTimerState(state) {
-        if (state === "running") {
-        leftWarning = false;
-        }
-        timerState = state;
-        document.body.classList.toggle("timer-idle", state === "idle");
-        document.body.classList.toggle("timer-running", state === "running");
-        document.body.classList.toggle("timer-paused", state === "paused");
-        document.getElementById("timerStatus").textContent =
-        state === "running" ? "공부 중"
-        : state === "paused" ? (leftWarning ? "다른 창 이동 감지 · 일시정지" : "일시정지")
-        : "대기";
-        btnStart.hidden = state === "running";
-        btnPause.hidden = state !== "running";
-        btnStart.textContent = state === "paused" ? "계속" : "시작";
-        btnStop.disabled = state === "idle";
+            if (state === "running") {
+                leftWarning = false;
+            }
+            timerState = state;
+            document.body.classList.toggle("timer-idle", state === "idle");
+            document.body.classList.toggle("timer-running", state === "running");
+            document.body.classList.toggle("timer-paused", state === "paused");
+
+            let statusText = "대기";
+            if (state === "running") {
+                statusText = "공부 중";
+            } else if (state === "paused") {
+                statusText = leftWarning ? "다른 창 이동 감지 (일시정지)" : "일시정지";
+            }
+            document.getElementById("timerStatus").textContent = statusText;
+
+            btnStart.hidden = (state === "running");
+            btnPause.hidden = (state !== "running");
+            btnStart.textContent = (state === "paused") ? "계속" : "시작";
+            btnStop.disabled = (state === "idle");
         }
 
         // 오늘 목표
         let goalMinutes = 360;
 
         function formatDuration(minutes) {
-        const h = Math.floor(minutes / 60);
-        const m = Math.round(minutes % 60);
-        if (h === 0) {
-        return m + "분";
-        }
-        return m === 0 ? h + "시간" : h + "시간 " + m + "분";
+            const h = Math.floor(minutes / 60);
+            const m = Math.round(minutes % 60);
+            if (h === 0) return m + "분";
+            if (m === 0) return h + "시간";
+            return h + "시간 " + m + "분";
         }
 
         function showGoal(percent) {
-        const bounded = Math.max(0, Math.min(100, Math.round(percent)));
-        document.getElementById("goalFill").style.width = bounded + "%";
-        document.getElementById("goalPercent").textContent = bounded + "%";
-        document.getElementById("goalTarget").textContent = "목표 " + formatDuration(goalMinutes);
-        document.getElementById("goalRemain").textContent = bounded >= 100
-        ? "목표 달성"
-        : "약 " + formatDuration(goalMinutes * (100 - bounded) / 100) + " 남음";
+            let p = Math.round(percent);
+            if (p < 0) p = 0;
+            if (p > 100) p = 100;
+
+            document.getElementById("goalFill").style.width = p + "%";
+            document.getElementById("goalPercent").textContent = p + "%";
+            document.getElementById("goalTarget").textContent = "목표 " + formatDuration(goalMinutes);
+            if (p >= 100) {
+                document.getElementById("goalRemain").textContent = "목표 달성";
+            } else {
+                const remain = goalMinutes * (100 - p) / 100;
+                document.getElementById("goalRemain").textContent = "약 " + formatDuration(remain) + " 남음";
+            }
         }
 
         // 주간 그래프
         const todayIndex = (new Date().getDay() + 6) % 7;
-        const todayLabel = document.querySelectorAll("#days span")[todayIndex];
-        todayLabel.classList.add("today");
+        document.querySelectorAll("#days span")[todayIndex].classList.add("today");
 
         function showWeek(hours) {
-        const chart = document.getElementById("chart");
-        const goalHours = goalMinutes / 60;
-        const scale = Math.max(goalHours, ...hours.slice(0, todayIndex + 1));
-        let total = 0;
-        chart.textContent = "";
+            const chart = document.getElementById("chart");
+            const goalHours = goalMinutes / 60;
+            let maxHours = goalHours > 0 ? goalHours : 1;
+            for (let i = 0; i <= todayIndex; i++) {
+                if (hours[i] > maxHours) {
+                    maxHours = hours[i];
+                }
+            }
 
-        hours.forEach(function (value, index) {
-        const col = document.createElement("div");
-        const bar = document.createElement("div");
-        col.className = "col";
-        bar.className = "bar";
-        if (index > todayIndex) {
-        bar.classList.add("empty");
-        } else {
-        const height = value / scale * 100;
-        bar.style.height = height + "%";
-        total += value;
-        if (index === todayIndex) {
-        bar.classList.add("today");
-        const label = document.createElement("span");
-        label.className = "bar-value";
-        label.textContent = formatDuration(value * 60);
-        label.style.bottom = height + "%";
-        col.appendChild(label);
-        }
-        }
-        col.appendChild(bar);
-        chart.appendChild(col);
-        });
+            let total = 0;
+            chart.innerHTML = "";
 
-        const line = document.createElement("div");
-        line.id = "goalLine";
-        line.style.bottom = goalHours / scale * 100 + "%";
-        chart.appendChild(line);
-        document.getElementById("weekTotal").textContent = "합계 " + formatDuration(total * 60);
+            for (let i = 0; i < hours.length; i++) {
+                const value = hours[i];
+                const col = document.createElement("div");
+                const bar = document.createElement("div");
+                col.className = "col";
+                bar.className = "bar";
+
+                if (i > todayIndex) {
+                    bar.classList.add("empty");
+                } else {
+                    const height = (value / maxHours) * 100;
+                    bar.style.height = height + "%";
+                    total += value;
+
+                    if (i === todayIndex) {
+                        bar.classList.add("today");
+                        const label = document.createElement("span");
+                        label.className = "bar-value";
+                        label.textContent = formatDuration(value * 60);
+                        label.style.bottom = height + "%";
+                        col.appendChild(label);
+                    }
+                }
+                col.appendChild(bar);
+                chart.appendChild(col);
+            }
+
+            const line = document.createElement("div");
+            line.id = "goalLine";
+            line.style.bottom = (goalHours / maxHours) * 100 + "%";
+            chart.appendChild(line);
+            document.getElementById("weekTotal").textContent = "합계 " + formatDuration(total * 60);
         }
 
         showWeek([0, 0, 0, 0, 0, 0, 0]);
@@ -755,55 +765,52 @@
 
         // C# 메시지 수신
         function receiveMessage(msg) {
-        if (typeof msg !== "string") {
-        return;
-        }
-        if (msg.startsWith("time:")) {
-        showStudyTime(msg.slice(5));
-        } else if (msg.startsWith("music:")) {
-        setMusic(msg.slice(6));
-        } else if (msg.startsWith("state:")) {
-        const state = msg.slice(6);
-        if (state !== timerState) {
-        showTimerState(state);
-        }
-        } else if (msg.startsWith("focus:")) {
-        const value = msg.slice(6);
-        if (value === "left") {
-        leftWarning = true;
-        showTimerState(timerState);
-        } else {
-        btnFocus.classList.toggle("active", value === "on");
-        }
-        } else if (msg.startsWith("pomo:")) {
-        const parts = msg.split(":");
-        showPomo(Number(parts[1]), parts[2] === "rest", Number(parts[3]), parts[4] === "on");
-        } else if (msg.startsWith("week:")) {
-        showWeek(msg.slice(5).split(",").map(Number));
-        } else if (msg.startsWith("goal:")) {
-        const parts = msg.split(":");
-        goalMinutes = Number(parts[2]);
-        showGoal(Number(parts[1]));
-        }
+            if (msg.startsWith("time:")) {
+                showStudyTime(msg.slice(5));
+            } else if (msg.startsWith("music:")) {
+                setMusic(msg.slice(6));
+            } else if (msg.startsWith("state:")) {
+                const state = msg.slice(6);
+                if (state !== timerState) {
+                    showTimerState(state);
+                }
+            } else if (msg.startsWith("focus:")) {
+                const value = msg.slice(6);
+                if (value === "left") {
+                    leftWarning = true;
+                    showTimerState(timerState);
+                } else {
+                    btnFocus.classList.toggle("active", value === "on");
+                }
+            } else if (msg.startsWith("pomo:")) {
+                const parts = msg.split(":");
+                showPomo(Number(parts[1]), parts[2] === "rest", Number(parts[3]), parts[4] === "on");
+            } else if (msg.startsWith("week:")) {
+                showWeek(msg.slice(5).split(",").map(Number));
+            } else if (msg.startsWith("goal:")) {
+                const parts = msg.split(":");
+                goalMinutes = Number(parts[2]);
+                showGoal(Number(parts[1]));
+            }
         }
 
-        if (inWebView) {
-        window.chrome.webview.addEventListener("message", function (event) {
-        receiveMessage(event.data);
-        });
+        if (window.chrome && window.chrome.webview) {
+            window.chrome.webview.addEventListener("message", function (event) {
+                receiveMessage(event.data);
+            });
         }
 
         // 버튼 이벤트
         document.getElementById("btnSettings").addEventListener("click", function () {
-        sendMessage("openSettings");
+            sendMessage("openSettings");
         });
 
         document.getElementById("subject").addEventListener("change", function (event) {
-        sendMessage("subject:" + event.target.value);
+            sendMessage("subject:" + event.target.value);
         });
 
         document.getElementById("btnStats").addEventListener("click", function () {
-        sendMessage("openStats");
+            sendMessage("openStats");
         });
 
         // 유튜브 배경음악
@@ -814,63 +821,74 @@
         let musicPlaying = false;
 
         function extractYoutubeId(url) {
-        const found = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
-        return found ? found[1] : "";
+            if (!url) return "";
+            let id = "";
+            if (url.includes("v=")) {
+                id = url.split("v=")[1];
+            } else if (url.includes("youtu.be/")) {
+                id = url.split("youtu.be/")[1];
+            } else if (url.includes("shorts/")) {
+                id = url.split("shorts/")[1];
+            } else if (url.includes("embed/")) {
+                id = url.split("embed/")[1];
+            }
+            id = id.split("&")[0].split("?")[0].split("/")[0];
+            return id.length === 11 ? id : "";
         }
 
         function setMusicPlaying(playing) {
-        musicPlaying = playing;
-        btnMusic.classList.toggle("active", playing);
+            musicPlaying = playing;
+            btnMusic.classList.toggle("active", playing);
         }
 
         function createPlayer() {
-        ytPlayer = new YT.Player("ytPlayer", {
-        width: 320,
-        height: 180,
-        videoId: musicId,
-        playerVars: { controls: 0 },
-        events: {
-        onStateChange: function (event) {
-        if (event.data === YT.PlayerState.ENDED) {
-        ytPlayer.seekTo(0);
-        ytPlayer.playVideo();
-        return;
-        }
-        setMusicPlaying(event.data === YT.PlayerState.PLAYING);
-        },
-        onError: function () {
-        setMusicPlaying(false);
-        btnMusic.title = "이 영상은 재생할 수 없습니다.";
-        }
-        }
-        });
+            ytPlayer = new YT.Player("ytPlayer", {
+                width: 320,
+                height: 180,
+                videoId: musicId,
+                playerVars: { controls: 0 },
+                events: {
+                    onStateChange: function (event) {
+                        if (event.data === YT.PlayerState.ENDED) {
+                            ytPlayer.seekTo(0);
+                            ytPlayer.playVideo();
+                            return;
+                        }
+                        setMusicPlaying(event.data === YT.PlayerState.PLAYING);
+                    },
+                    onError: function () {
+                        setMusicPlaying(false);
+                        btnMusic.title = "이 영상은 재생할 수 없습니다.";
+                    }
+                }
+            });
         }
 
         function setMusic(url) {
-        musicId = extractYoutubeId(url.trim());
-        btnMusic.disabled = musicId === "";
-        btnMusic.title = musicId === ""
-        ? "설정에서 YouTube 링크를 넣으면 재생할 수 있습니다"
-        : "배경음악 재생 / 정지";
-        if (!ytReady) {
-        return;
-        }
-        if (musicId === "") {
-        if (ytPlayer) ytPlayer.stopVideo();
-        setMusicPlaying(false);
-        } else if (ytPlayer) {
-        ytPlayer.cueVideoById(musicId);
-        setMusicPlaying(false);
-        } else {
-        createPlayer();
-        }
+            musicId = extractYoutubeId(url.trim());
+            btnMusic.disabled = (musicId === "");
+            btnMusic.title = musicId === ""
+                ? "설정에서 YouTube 링크를 넣으면 재생할 수 있습니다"
+                : "배경음악 재생 / 정지";
+
+            if (!ytReady) return;
+
+            if (musicId === "") {
+                if (ytPlayer) ytPlayer.stopVideo();
+                setMusicPlaying(false);
+            } else if (ytPlayer) {
+                ytPlayer.cueVideoById(musicId);
+                setMusicPlaying(false);
+            } else {
+                createPlayer();
+            }
         }
 
         window.onYouTubeIframeAPIReady = function () {
-        ytReady = true;
-        if (musicId !== "") {
-        createPlayer();
-        }
+            ytReady = true;
+            if (musicId !== "") {
+                createPlayer();
+            }
         };
 
         const ytScript = document.createElement("script");
@@ -878,24 +896,22 @@
         document.head.appendChild(ytScript);
 
         btnMusic.addEventListener("click", function () {
-        if (!ytPlayer || !ytPlayer.playVideo) {
-        return;
-        }
-        if (musicPlaying) {
-        ytPlayer.pauseVideo();
-        } else {
-        ytPlayer.playVideo();
-        }
+            if (!ytPlayer || !ytPlayer.playVideo) return;
+            if (musicPlaying) {
+                ytPlayer.pauseVideo();
+            } else {
+                ytPlayer.playVideo();
+            }
         });
 
         const btnFocus = document.getElementById("btnFocus");
         btnFocus.addEventListener("click", function () {
-        sendMessage("focus:toggle");
+            sendMessage("focus:toggle");
         });
 
         const btnBg = document.getElementById("btnBg");
         btnBg.addEventListener("click", function () {
-        document.body.classList.toggle("night-background");
+            document.body.classList.toggle("night-background");
         });
 
         // 뽀모도로
@@ -912,65 +928,74 @@
         let lastPhase = "";
 
         function showPomo(remaining, isRest, round, running) {
-        const phaseKey = (isRest ? "rest" : "focus") + round;
-        if (phaseKey !== lastPhase || remaining > phaseTotal) {
-        phaseTotal = remaining;
-        lastPhase = phaseKey;
-        }
-        const active = running || isRest;
+            const phaseKey = (isRest ? "rest" : "focus") + round;
+            if (phaseKey !== lastPhase || remaining > phaseTotal) {
+                phaseTotal = remaining;
+                lastPhase = phaseKey;
+            }
+            const active = running || isRest;
 
-        const m = Math.floor(remaining / 60);
-        const s = remaining % 60;
-        pomoTime.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-        document.getElementById("pomoFill").style.width =
-        (phaseTotal > 0 ? (1 - remaining / phaseTotal) * 100 : 0) + "%";
+            const m = Math.floor(remaining / 60);
+            const s = remaining % 60;
+            pomoTime.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
 
-        pomoDots.textContent = "";
-        for (let i = 1; i <= totalRounds; i++) {
-        const dot = document.createElement("i");
-        if (i < round || (i === round && isRest)) {
-        dot.className = "done";
-        } else if (i === round) {
-        dot.className = "now";
-        }
-        pomoDots.appendChild(dot);
-        }
+            const percent = phaseTotal > 0 ? (1 - remaining / phaseTotal) * 100 : 0;
+            document.getElementById("pomoFill").style.width = percent + "%";
 
-        document.body.classList.toggle("pomodoro-on", active);
-        document.body.classList.toggle("pomo-started", isRest);
-        document.body.classList.toggle("pomo-break", isRest);
-        pomoSwitch.classList.toggle("on", running);
-        pomoSwitchText.textContent = running ? "켜짐" : "꺼짐";
-        pomoInfo.textContent = active
-        ? (isRest ? "휴식" : "집중") + " · " + round + "/" + totalRounds + "회차"
-        : "집중 25분 · 휴식 5분";
-        document.getElementById("pomoProgress").hidden = !active;
-        pomoDots.hidden = !active;
-        btnMinus.disabled = isRest || remaining <= 300;
-        btnPlus.disabled = isRest;
-        btnSkip.hidden = !isRest;
+            pomoDots.innerHTML = "";
+            for (let i = 1; i <= totalRounds; i++) {
+                const dot = document.createElement("i");
+                if (i < round || (i === round && isRest)) {
+                    dot.className = "done";
+                } else if (i === round) {
+                    dot.className = "now";
+                }
+                pomoDots.appendChild(dot);
+            }
+
+            document.body.classList.toggle("pomodoro-on", active);
+            document.body.classList.toggle("pomo-started", isRest);
+            document.body.classList.toggle("pomo-break", isRest);
+            pomoSwitch.classList.toggle("on", running);
+            pomoSwitchText.textContent = running ? "켜짐" : "꺼짐";
+            pomoInfo.textContent = active
+                ? (isRest ? "휴식" : "집중") + " (" + round + "/" + totalRounds + "회차)"
+                : "집중 25분 / 휴식 5분";
+            document.getElementById("pomoProgress").hidden = !active;
+            pomoDots.hidden = !active;
+            btnMinus.disabled = isRest || remaining <= 300;
+            btnPlus.disabled = isRest;
+            btnSkip.hidden = !isRest;
         }
 
         btnStart.addEventListener("click", function () {
-        sendMessage("timer:start");
-        showTimerState("running");
+            sendMessage("timer:start");
+            showTimerState("running");
         });
 
         btnPause.addEventListener("click", function () {
-        sendMessage("timer:pause");
-        showTimerState("paused");
+            sendMessage("timer:pause");
+            showTimerState("paused");
         });
 
         btnStop.addEventListener("click", function () {
-        sendMessage("timer:stop");
-        showTimerState("idle");
-        showStudyTime("00:00:00");
+            sendMessage("timer:stop");
+            showTimerState("idle");
+            showStudyTime("00:00:00");
         });
 
-        pomoSwitch.addEventListener("click", function () { sendMessage("pomo:toggle"); });
-        btnMinus.addEventListener("click", function () { sendMessage("pomo:minus"); });
-        btnPlus.addEventListener("click", function () { sendMessage("pomo:plus"); });
-        btnSkip.addEventListener("click", function () { sendMessage("pomo:skip"); });
+        pomoSwitch.addEventListener("click", function () {
+            sendMessage("pomo:toggle");
+        });
+        btnMinus.addEventListener("click", function () {
+            sendMessage("pomo:minus");
+        });
+        btnPlus.addEventListener("click", function () {
+            sendMessage("pomo:plus");
+        });
+        btnSkip.addEventListener("click", function () {
+            sendMessage("pomo:skip");
+        });
 
         showTimerState("idle");
         showPomo(25 * 60, false, 1, false);
