@@ -6,39 +6,34 @@
     <title>공부 타이머</title>
     <style>
         :root {
-            color-scheme: light;
-            --ink: #1f2a26;                       /* 본문 글자 */
-            --ink-soft: #56635c;                  /* 보조 글자 */
-            --green: #2f5d50;                     /* 주 색: 집중, 진행 */
-            --green-deep: #244a40;
-            --ochre: #b17b3d;                     /* 강조 색: 오늘, 휴식 */
-            --ochre-deep: #724818;
-            --on-accent: #ffffff;                 /* 주 색 버튼 위의 글자 */
-            --card: rgba(251, 247, 238, 0.80);    /* 카드 바탕 */
-            --line: rgba(60, 48, 30, 0.14);       /* 카드 테두리, 구분선 */
-            --track: rgba(47, 93, 80, 0.16);      /* 막대의 빈 부분 */
-            --hover: rgba(47, 93, 80, 0.10);
-            --font-ui: "Segoe UI Variable Text", "Segoe UI", "Malgun Gothic", "맑은 고딕", sans-serif;
+            --text-color: #1f2a26;
+            --sub-text: #56635c;
+            --main-color: #2f5d50;
+            --main-dark: #244a40;
+            --point-color: #b17b3d;
+            --point-dark: #724818;
+            --btn-text: #ffffff;
+            --card-bg: rgba(251, 247, 238, 0.80);
+            --border-color: rgba(60, 48, 30, 0.14);
+            --bar-bg: rgba(47, 93, 80, 0.16);
+            --hover-bg: rgba(47, 93, 80, 0.10);
+            --font-ui: "Segoe UI", "Malgun Gothic", "맑은 고딕", sans-serif;
             --font-num: "Bahnschrift", "Segoe UI", "Malgun Gothic", sans-serif;
-            /* bg.jpg 대체 임시 배경 */
-            --scene: linear-gradient(180deg, #bcd8e4 0%, #e3ead2 40%, #7c5238 40%, #7c5238 43%, #dcae7f 43%, #c8925f 100%);
         }
 
-        /* 밤 배경 나이트모드 */
+        /* 나이트모드 */
         body.night-background {
-            color-scheme: dark;
-            --ink: #f1ece0;
-            --ink-soft: #b7c0b9;
-            --green: #84c4ad;
-            --green-deep: #a2d8c3;
-            --ochre: #e0a862;
-            --ochre-deep: #f0c489;
-            --on-accent: #11231d;
-            --card: rgba(24, 30, 38, 0.74);
-            --line: rgba(255, 255, 255, 0.13);
-            --track: rgba(255, 255, 255, 0.15);
-            --hover: rgba(255, 255, 255, 0.10);
-            --scene: linear-gradient(180deg, #141b33 0%, #27304f 40%, #2e2019 40%, #2e2019 43%, #5a4131 43%, #46311f 100%);
+            --text-color: #f1ece0;
+            --sub-text: #b7c0b9;
+            --main-color: #84c4ad;
+            --main-dark: #a2d8c3;
+            --point-color: #e0a862;
+            --point-dark: #f0c489;
+            --btn-text: #11231d;
+            --card-bg: rgba(24, 30, 38, 0.74);
+            --border-color: rgba(255, 255, 255, 0.13);
+            --bar-bg: rgba(255, 255, 255, 0.15);
+            --hover-bg: rgba(255, 255, 255, 0.10);
         }
 
         * {
@@ -56,21 +51,20 @@
         body {
             margin: 0;
             background-color: #e8e1d5;
-            background-image: url("bg.jpg"), var(--scene);
+            background-image: url("bg.jpg");
             background-position: center;
             background-size: cover;
             background-attachment: fixed;
-            color: var(--ink);
+            color: var(--text-color);
             font-family: var(--font-ui);
             font-size: 14px;
         }
 
-        body.night-background {
-            background-color: #1a2030;
-            background-image: url("bg2.jpg"), var(--scene);
-        }
+            body.night-background {
+                background-color: #1a2030;
+                background-image: url("bg2.jpg");
+            }
 
-        /* 화면 가장자리 배치 */
         .left-column, #pomodoroPanel, #iconBar {
             position: absolute;
         }
@@ -100,11 +94,10 @@
 
         .card {
             padding: 18px 20px;
-            border: 1px solid var(--line);
+            border: 1px solid var(--border-color);
             border-radius: 18px;
-            background-color: var(--card);
-            /* 배경 그림 흐리게*/
-            backdrop-filter: blur(14px) saturate(1.15);
+            background-color: var(--card-bg);
+            backdrop-filter: blur(14px);
             box-shadow: 0 6px 20px rgba(43, 32, 20, 0.16);
         }
 
@@ -122,23 +115,14 @@
         h2, h3 {
             font-size: 13px;
             font-weight: 600;
-            color: var(--ink-soft);
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-            clip-path: inset(50%);
+            color: var(--sub-text);
         }
 
         .small {
             font-size: 12px;
-            color: var(--ink-soft);
+            color: var(--sub-text);
         }
 
-        /* 공통 버튼 */
         button, select {
             font: inherit;
             color: inherit;
@@ -155,30 +139,30 @@
         }
 
         .primary-button {
-            background-color: var(--green);
-            color: var(--on-accent);
+            background-color: var(--main-color);
+            color: var(--btn-text);
             font-weight: 700;
         }
 
-        .primary-button:hover {
-            background-color: var(--green-deep);
-        }
+            .primary-button:hover {
+                background-color: var(--main-dark);
+            }
 
         .outline-button {
-            border-color: var(--line);
+            border-color: var(--border-color);
             background-color: transparent;
-            color: var(--ink);
+            color: var(--text-color);
         }
 
         .quiet-button {
             background-color: transparent;
-            color: var(--ink-soft);
+            color: var(--sub-text);
         }
 
-        .outline-button:hover:not(:disabled), .quiet-button:hover:not(:disabled) {
-            background-color: var(--hover);
-            color: var(--ink);
-        }
+            .outline-button:hover:not(:disabled), .quiet-button:hover:not(:disabled) {
+                background-color: var(--hover-bg);
+                color: var(--text-color);
+            }
 
         #ytHolder {
             position: fixed;
@@ -188,20 +172,15 @@
             height: 180px;
         }
 
-        #btnMusic[aria-pressed="true"],
-        #btnFocus[aria-pressed="true"] {
-            background-color: var(--green);
-            color: var(--on-accent);
+        #btnMusic.active,
+        #btnFocus.active {
+            background-color: var(--main-color);
+            color: var(--btn-text);
         }
 
         button:disabled {
             opacity: 0.4;
             cursor: default;
-        }
-
-        button:focus-visible, select:focus-visible {
-            outline: 2px solid var(--green);
-            outline-offset: 2px;
         }
 
         /* 공부 타이머 */
@@ -211,60 +190,58 @@
             gap: 7px;
             font-size: 13px;
             font-weight: 600;
-            color: var(--ink-soft);
+            color: var(--sub-text);
         }
 
-        .status::before {
-            content: "";
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: var(--track);
-            box-shadow: 0 0 0 1px var(--line);
-        }
+            .status::before {
+                content: "";
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: var(--bar-bg);
+                box-shadow: 0 0 0 1px var(--border-color);
+            }
 
         .timer-running .status {
-            color: var(--green);
+            color: var(--main-color);
         }
 
-        .timer-running .status::before {
-            background-color: var(--green);
-            box-shadow: 0 0 0 4px var(--track);
-        }
+            .timer-running .status::before {
+                background-color: var(--main-color);
+                box-shadow: 0 0 0 4px var(--bar-bg);
+            }
 
         .timer-paused .status::before {
-            background-color: var(--ochre);
+            background-color: var(--point-color);
         }
 
         #subject {
             min-height: 30px;
             padding: 2px 26px 2px 11px;
-            border-color: var(--line);
+            border-color: var(--border-color);
             border-radius: 15px;
             background-color: transparent;
             font-size: 13px;
             cursor: pointer;
             appearance: none;
-            background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
-                              linear-gradient(135deg, currentColor 50%, transparent 50%);
+            background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
             background-position: right 14px center, right 9px center;
             background-size: 5px 5px;
             background-repeat: no-repeat;
         }
 
-        #subject:hover {
-            background-color: var(--hover);
-        }
+            #subject:hover {
+                background-color: var(--hover-bg);
+            }
 
-        #subject option {
-            background-color: #fbf7ee;
-            color: #1f2a26;
-        }
+            #subject option {
+                background-color: #fbf7ee;
+                color: #1f2a26;
+            }
 
         .clock {
             font-family: var(--font-num);
             font-weight: 600;
-            font-variant-numeric: tabular-nums;
             line-height: 1;
             letter-spacing: 0.01em;
         }
@@ -275,15 +252,14 @@
             transition: font-size 0.2s;
         }
 
-        /* 초는 작고 흐리게 */
-        #time .sec {
-            font-size: 0.5em;
-            font-weight: 500;
-            color: var(--ink-soft);
-        }
+            #time .sec {
+                font-size: 0.5em;
+                font-weight: 500;
+                color: var(--sub-text);
+            }
 
         .timer-idle #time {
-            color: var(--ink-soft);
+            color: var(--sub-text);
         }
 
         .timer-buttons {
@@ -291,24 +267,24 @@
             gap: 8px;
         }
 
-        .timer-buttons .main {
-            flex: 1;
-            min-height: 40px;
-        }
+            .timer-buttons .main {
+                flex: 1;
+                min-height: 40px;
+            }
 
         /* 오늘 목표 */
         #goalPercent {
             font-family: var(--font-num);
             font-size: 20px;
             font-weight: 600;
-            color: var(--green);
+            color: var(--main-color);
         }
 
         #goalBar {
             height: 8px;
             margin: 8px 0;
             border-radius: 4px;
-            background-color: var(--track);
+            background-color: var(--bar-bg);
             overflow: hidden;
         }
 
@@ -316,17 +292,17 @@
             width: 0;
             height: 100%;
             border-radius: inherit;
-            background-color: var(--green);
+            background-color: var(--main-color);
             transition: width 0.4s;
         }
 
         .weekly-section {
             margin-top: 16px;
             padding-top: 14px;
-            border-top: 1px solid var(--line);
+            border-top: 1px solid var(--border-color);
         }
 
-        /* \이번 주 그래프: 점선은 하루 목표, 막대 위 글자는 오늘 공부한 시간 */
+        /* 주간 그래프 */
         #chart {
             position: relative;
             display: flex;
@@ -336,31 +312,31 @@
             margin-top: 22px;
         }
 
-        #chart .col {
-            position: relative;
-            flex: 1;
-            height: 100%;
-            display: flex;
-            align-items: flex-end;
-        }
+            #chart .col {
+                position: relative;
+                flex: 1;
+                height: 100%;
+                display: flex;
+                align-items: flex-end;
+            }
 
         .bar {
             width: 100%;
             min-height: 3px;
             border-radius: 4px 4px 2px 2px;
-            background-color: var(--green);
+            background-color: var(--main-color);
             opacity: 0.55;
         }
 
-        .bar.today {
-            background-color: var(--ochre);
-            opacity: 1;
-        }
+            .bar.today {
+                background-color: var(--point-color);
+                opacity: 1;
+            }
 
-        .bar.empty {
-            background-color: var(--track);
-            opacity: 1;
-        }
+            .bar.empty {
+                background-color: var(--bar-bg);
+                opacity: 1;
+            }
 
         .bar-value {
             position: absolute;
@@ -370,7 +346,7 @@
             font-family: var(--font-num);
             font-size: 11px;
             font-weight: 600;
-            color: var(--ochre-deep);
+            color: var(--point-dark);
             white-space: nowrap;
         }
 
@@ -378,7 +354,7 @@
             position: absolute;
             left: 0;
             right: 0;
-            border-top: 1px dashed var(--ink-soft);
+            border-top: 1px dashed var(--sub-text);
             opacity: 0.45;
             pointer-events: none;
         }
@@ -389,19 +365,19 @@
             margin-top: 5px;
             text-align: center;
             font-size: 12px;
-            color: var(--ink-soft);
+            color: var(--sub-text);
         }
 
-        #days span {
-            flex: 1;
-        }
+            #days span {
+                flex: 1;
+            }
 
-        #days .today {
-            color: var(--ochre-deep);
-            font-weight: 700;
-        }
+            #days .today {
+                color: var(--point-dark);
+                font-weight: 700;
+            }
 
-        /* 뽀모도로 스위치: 동그라미 좌우로 */
+        /* 뽀모도로 스위치 */
         .switch {
             display: flex;
             align-items: center;
@@ -411,7 +387,7 @@
             border-radius: 13px;
             background-color: transparent;
             font-size: 12px;
-            color: var(--ink-soft);
+            color: var(--sub-text);
         }
 
         .switch-track {
@@ -419,7 +395,7 @@
             height: 22px;
             padding: 3px;
             border-radius: 11px;
-            background-color: var(--track);
+            background-color: var(--bar-bg);
             transition: background-color 0.2s;
         }
 
@@ -433,11 +409,11 @@
             transition: transform 0.2s;
         }
 
-        .switch[aria-checked="true"] .switch-track {
-            background-color: var(--green);
+        .switch.on .switch-track {
+            background-color: var(--main-color);
         }
 
-        .switch[aria-checked="true"] .switch-knob {
+        .switch.on .switch-knob {
             transform: translateX(18px);
         }
 
@@ -469,14 +445,14 @@
         #pomoProgress {
             height: 4px;
             border-radius: 2px;
-            background-color: var(--track);
+            background-color: var(--bar-bg);
             overflow: hidden;
         }
 
         #pomoFill {
             width: 0;
             height: 100%;
-            background-color: var(--green);
+            background-color: var(--main-color);
         }
 
         .pomo-meta {
@@ -488,21 +464,21 @@
             gap: 5px;
         }
 
-        #pomoDots i {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background-color: var(--track);
-        }
+            #pomoDots i {
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background-color: var(--bar-bg);
+            }
 
-        #pomoDots i.done {
-            background-color: var(--green);
-        }
+                #pomoDots i.done {
+                    background-color: var(--main-color);
+                }
 
-        #pomoDots i.now {
-            background-color: transparent;
-            box-shadow: inset 0 0 0 2px var(--green);
-        }
+                #pomoDots i.now {
+                    background-color: transparent;
+                    box-shadow: inset 0 0 0 2px var(--main-color);
+                }
 
         #btnSkip {
             display: block;
@@ -525,19 +501,19 @@
         }
 
         .pomo-break #pomoTime {
-            color: var(--ochre-deep);
+            color: var(--point-dark);
         }
 
         .pomo-break #pomoFill, .pomo-break #pomoDots i.done {
-            background-color: var(--ochre);
+            background-color: var(--point-color);
         }
 
         .pomo-break #pomoDots i.now {
-            box-shadow: inset 0 0 0 2px var(--ochre);
+            box-shadow: inset 0 0 0 2px var(--point-color);
         }
 
         .pomo-break #Pomodoro {
-            color: var(--ochre-deep);
+            color: var(--point-dark);
             font-weight: 600;
         }
 
@@ -548,7 +524,6 @@
             padding: 6px 12px;
             font-size: 13px;
         }
-
 
         #iconBar svg {
             width: 16px;
@@ -571,11 +546,10 @@
 </head>
 <body class="timer-idle">
     <main class="left-column">
-        <section class="card" id="timerPanel" aria-labelledby="timerTitle">
-            <h2 class="sr-only" id="timerTitle">공부 타이머</h2>
+        <section class="card" id="timerPanel">
             <div class="card-header">
-                <span class="status" id="timerStatus" aria-live="polite">대기</span>
-                <select id="subject" aria-label="과목">
+                <span class="status" id="timerStatus">대기</span>
+                <select id="subject">
                     <option value="국어" selected>국어</option>
                     <option value="영어">영어</option>
                     <option value="수학">수학</option>
@@ -589,14 +563,12 @@
             </div>
         </section>
 
-        <!-- 오늘 목표와 이번 주 그래프 -->
-        <section class="card" id="statsPanel" aria-labelledby="goalTitle">
+        <section class="card" id="statsPanel">
             <div class="row">
                 <h2 id="goalTitle">오늘 목표</h2>
                 <span id="goalPercent">0%</span>
             </div>
-            <div id="goalBar" role="progressbar" aria-labelledby="goalTitle"
-                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="goalBar">
                 <div id="goalFill"></div>
             </div>
             <div class="row small">
@@ -611,7 +583,7 @@
                         <button class="quiet-button" id="btnStats" type="button">자세히</button>
                     </span>
                 </div>
-                <div id="chart" aria-hidden="true"></div>
+                <div id="chart"></div>
                 <div id="days">
                     <span>월</span><span>화</span><span>수</span><span>목</span>
                     <span>금</span><span>토</span><span>일</span>
@@ -620,305 +592,285 @@
         </section>
     </main>
 
-    <!-- 오른쪽 위: 뽀모도로 -->
-    <section class="card" id="pomodoroPanel" aria-labelledby="pomoTitle">
+    <!-- 뽀모도로 -->
+    <section class="card" id="pomodoroPanel">
         <div class="card-header">
             <h2 id="pomoTitle">뽀모도로</h2>
-            <button class="switch" id="btn_P" type="button" role="switch"
-                    aria-label="뽀모도로" aria-checked="false">
-                <span id="pomoSwitchText" aria-hidden="true">꺼짐</span>
-                <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+            <button class="switch" id="btn_P" type="button">
+                <span id="pomoSwitchText">꺼짐</span>
+                <span class="switch-track"><span class="switch-knob"></span></span>
             </button>
         </div>
         <div class="pomo-time-row">
-            <button class="outline-button step-button" id="btnMinus" type="button"
-                    aria-label="집중 시간 5분 줄이기">−5</button>
+            <button class="outline-button step-button" id="btnMinus" type="button">−5</button>
             <span class="clock" id="pomoTime">25:00</span>
-            <button class="outline-button step-button" id="btnPlus" type="button"
-                    aria-label="집중 시간 5분 늘리기">+5</button>
+            <button class="outline-button step-button" id="btnPlus" type="button">+5</button>
         </div>
         <div id="pomoProgress" hidden><div id="pomoFill"></div></div>
         <div class="row pomo-meta">
-            <p class="small" id="Pomodoro" aria-live="polite">집중 25분 · 휴식 5분</p>
-            <span id="pomoDots" aria-hidden="true" hidden></span>
+            <p class="small" id="Pomodoro">집중 25분 · 휴식 5분</p>
+            <span id="pomoDots" hidden></span>
         </div>
         <button class="outline-button" id="btnSkip" type="button" hidden>휴식 건너뛰기</button>
     </section>
 
-    <!-- 오른쪽 아래: 화면 조작 -->
+    <!-- 하단 버튼 -->
     <div class="card" id="iconBar">
-        <button class="quiet-button" id="btnFocus" type="button" aria-pressed="false"
+        <button class="quiet-button" id="btnFocus" type="button"
                 title="켜 두면 다른 창으로 갈 때 공부 타이머가 멈춥니다">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5.5V3a1 1 0 0 1 1-1h2.5M10.5 2H13a1 1 0 0 1 1 1v2.5M14 10.5V13a1 1 0 0 1-1 1h-2.5M5.5 14H3a1 1 0 0 1-1-1v-2.5"/><circle cx="8" cy="8" r="2"/></svg>
+            <svg viewBox="0 0 16 16"><path d="M2 5.5V3a1 1 0 0 1 1-1h2.5M10.5 2H13a1 1 0 0 1 1 1v2.5M14 10.5V13a1 1 0 0 1-1 1h-2.5M5.5 14H3a1 1 0 0 1-1-1v-2.5" /><circle cx="8" cy="8" r="2" /></svg>
             집중
         </button>
-        <button class="quiet-button" id="btnBg" type="button" aria-label="낮과 밤 배경 전환"
-                aria-pressed="false">
-            <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/></svg>
-            <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg>
+        <button class="quiet-button" id="btnBg" type="button">
+            <svg class="icon-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></svg>
+            <svg class="icon-moon" viewBox="0 0 16 16"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z" /></svg>
             배경
         </button>
-        <button class="quiet-button" id="btnMusic" type="button" aria-pressed="false" disabled
+        <button class="quiet-button" id="btnMusic" type="button" disabled
                 title="설정에서 YouTube 링크를 넣으면 재생할 수 있습니다">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 12V3.5l7-1.5v8.5"/><circle cx="4.5" cy="12" r="1.5"/><circle cx="11.5" cy="10.5" r="1.5"/></svg>
+            <svg viewBox="0 0 16 16"><path d="M6 12V3.5l7-1.5v8.5" /><circle cx="4.5" cy="12" r="1.5" /><circle cx="11.5" cy="10.5" r="1.5" /></svg>
             음악
         </button>
         <button class="quiet-button" id="btnSettings" type="button">
-            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6"/><circle cx="10" cy="4.5" r="2"/><circle cx="6" cy="11.5" r="2"/></svg>
+            <svg viewBox="0 0 16 16"><path d="M2 4.5h6M12 4.5h2M2 11.5h2M8 11.5h6" /><circle cx="10" cy="4.5" r="2" /><circle cx="6" cy="11.5" r="2" /></svg>
             설정
         </button>
     </div>
 
-    <!-- 배경음악용 YouTube 플레이어. 소리만 쓰니 화면 밖에 둔다 -->
-    <div id="ytHolder" aria-hidden="true"><div id="ytPlayer"></div></div>
+    <div id="ytHolder"><div id="ytPlayer"></div></div>
 
     <script>
-        /* WebView2에서 열렸을 때 C#으로 문자열 메시지 보내기*/
         const inWebView = Boolean(window.chrome && window.chrome.webview);
 
         function sendMessage(message) {
-            if (inWebView) {
-                window.chrome.webview.postMessage(message);
-            }
+        if (inWebView) {
+        window.chrome.webview.postMessage(message);
+        }
         }
 
-        /* ───── 공부 타이머 표시 ───── */
+        // 공부 타이머 표시
         function showStudyTime(text) {
-            const time = document.getElementById("time");
-            const cut = text.lastIndexOf(":");
-            time.textContent = cut > 0 ? text.slice(0, cut) : text;
-            if (cut > 0) {
-                const sec = document.createElement("span");
-                sec.className = "sec";
-                sec.textContent = text.slice(cut);
-                time.appendChild(sec);
-            }
+        const time = document.getElementById("time");
+        const cut = text.lastIndexOf(":");
+        time.textContent = cut > 0 ? text.slice(0, cut) : text;
+        if (cut > 0) {
+        const sec = document.createElement("span");
+        sec.className = "sec";
+        sec.textContent = text.slice(cut);
+        time.appendChild(sec);
+        }
         }
 
-        /* 타이머 상태에 따라 보이는 버튼과 상태 글자 맞춤*/
         const btnStart = document.getElementById("btnStart");
         const btnPause = document.getElementById("btnPause");
         const btnStop = document.getElementById("btnStop");
         let timerState = "idle";
-        let leftWarning = false;   // 집중 모드 중 다른 창으로 가서 멈췄는지
+        let leftWarning = false;
 
         function showTimerState(state) {
-            if (state === "running") {
-                leftWarning = false;
-            }
-            timerState = state;
-            document.body.classList.toggle("timer-idle", state === "idle");
-            document.body.classList.toggle("timer-running", state === "running");
-            document.body.classList.toggle("timer-paused", state === "paused");
-            document.getElementById("timerStatus").textContent =
-                state === "running" ? "공부 중"
-                : state === "paused" ? (leftWarning ? "다른 창 이동 감지 · 일시정지" : "일시정지")
-                : "대기";
-            btnStart.hidden = state === "running";
-            btnPause.hidden = state !== "running";
-            btnStart.textContent = state === "paused" ? "계속" : "시작";
-            btnStop.disabled = state === "idle";
+        if (state === "running") {
+        leftWarning = false;
+        }
+        timerState = state;
+        document.body.classList.toggle("timer-idle", state === "idle");
+        document.body.classList.toggle("timer-running", state === "running");
+        document.body.classList.toggle("timer-paused", state === "paused");
+        document.getElementById("timerStatus").textContent =
+        state === "running" ? "공부 중"
+        : state === "paused" ? (leftWarning ? "다른 창 이동 감지 · 일시정지" : "일시정지")
+        : "대기";
+        btnStart.hidden = state === "running";
+        btnPause.hidden = state !== "running";
+        btnStart.textContent = state === "paused" ? "계속" : "시작";
+        btnStop.disabled = state === "idle";
         }
 
-        /* ───── 오늘 목표 ───── */
-
+        // 오늘 목표
         let goalMinutes = 360;
 
         function formatDuration(minutes) {
-            const h = Math.floor(minutes / 60);
-            const m = Math.round(minutes % 60);
-            if (h === 0) {
-                return m + "분";
-            }
-            return m === 0 ? h + "시간" : h + "시간 " + m + "분";
+        const h = Math.floor(minutes / 60);
+        const m = Math.round(minutes % 60);
+        if (h === 0) {
+        return m + "분";
+        }
+        return m === 0 ? h + "시간" : h + "시간 " + m + "분";
         }
 
         function showGoal(percent) {
-            const bounded = Math.max(0, Math.min(100, Math.round(percent)));
-            document.getElementById("goalFill").style.width = bounded + "%";
-            document.getElementById("goalPercent").textContent = bounded + "%";
-            document.getElementById("goalBar").setAttribute("aria-valuenow", bounded);
-            document.getElementById("goalTarget").textContent = "목표 " + formatDuration(goalMinutes);
-            document.getElementById("goalRemain").textContent = bounded >= 100
-                ? "목표 달성"
-                : "약 " + formatDuration(goalMinutes * (100 - bounded) / 100) + " 남음";
+        const bounded = Math.max(0, Math.min(100, Math.round(percent)));
+        document.getElementById("goalFill").style.width = bounded + "%";
+        document.getElementById("goalPercent").textContent = bounded + "%";
+        document.getElementById("goalTarget").textContent = "목표 " + formatDuration(goalMinutes);
+        document.getElementById("goalRemain").textContent = bounded >= 100
+        ? "목표 달성"
+        : "약 " + formatDuration(goalMinutes * (100 - bounded) / 100) + " 남음";
         }
 
-        /* ───── 이번 주 그래프 ───── */
-
+        // 주간 그래프
         const todayIndex = (new Date().getDay() + 6) % 7;
         const todayLabel = document.querySelectorAll("#days span")[todayIndex];
         todayLabel.classList.add("today");
-        todayLabel.setAttribute("aria-current", "date");
 
-        /* 월~일의 공부 시간(시간 단위) 배열로 막대그리기
-           오늘 이후의 요일은 값이 있어도 빈 막대로 둔다 */
         function showWeek(hours) {
-            const chart = document.getElementById("chart");
-            const goalHours = goalMinutes / 60;
-            const scale = Math.max(goalHours, ...hours.slice(0, todayIndex + 1));
-            let total = 0;
-            chart.textContent = "";
+        const chart = document.getElementById("chart");
+        const goalHours = goalMinutes / 60;
+        const scale = Math.max(goalHours, ...hours.slice(0, todayIndex + 1));
+        let total = 0;
+        chart.textContent = "";
 
-            hours.forEach(function (value, index) {
-                const col = document.createElement("div");
-                const bar = document.createElement("div");
-                col.className = "col";
-                bar.className = "bar";
-                if (index > todayIndex) {
-                    bar.classList.add("empty");
-                } else {
-                    const height = value / scale * 100;
-                    bar.style.height = height + "%";
-                    total += value;
-                    if (index === todayIndex) {
-                        bar.classList.add("today");
-                        const label = document.createElement("span");
-                        label.className = "bar-value";
-                        label.textContent = formatDuration(value * 60);
-                        label.style.bottom = height + "%";
-                        col.appendChild(label);
-                    }
-                }
-                col.appendChild(bar);
-                chart.appendChild(col);
-            });
+        hours.forEach(function (value, index) {
+        const col = document.createElement("div");
+        const bar = document.createElement("div");
+        col.className = "col";
+        bar.className = "bar";
+        if (index > todayIndex) {
+        bar.classList.add("empty");
+        } else {
+        const height = value / scale * 100;
+        bar.style.height = height + "%";
+        total += value;
+        if (index === todayIndex) {
+        bar.classList.add("today");
+        const label = document.createElement("span");
+        label.className = "bar-value";
+        label.textContent = formatDuration(value * 60);
+        label.style.bottom = height + "%";
+        col.appendChild(label);
+        }
+        }
+        col.appendChild(bar);
+        chart.appendChild(col);
+        });
 
-            const line = document.createElement("div");
-            line.id = "goalLine";
-            line.style.bottom = goalHours / scale * 100 + "%";
-            chart.appendChild(line);
-            document.getElementById("weekTotal").textContent = "합계 " + formatDuration(total * 60);
+        const line = document.createElement("div");
+        line.id = "goalLine";
+        line.style.bottom = goalHours / scale * 100 + "%";
+        chart.appendChild(line);
+        document.getElementById("weekTotal").textContent = "합계 " + formatDuration(total * 60);
         }
 
-        /* C#이 DB 값을 보내기 전까지는 0 */
         showWeek([0, 0, 0, 0, 0, 0, 0]);
         showGoal(0);
 
-        /* ───── C#에서 오는 메시지 ───── */
-
+        // C# 메시지 수신
         function receiveMessage(msg) {
-            if (typeof msg !== "string") {
-                return;
-            }
-            if (msg.startsWith("time:")) {
-                showStudyTime(msg.slice(5));
-            } else if (msg.startsWith("music:")) {
-                setMusic(msg.slice(6));
-            } else if (msg.startsWith("state:")) {
-                /* C#이 멈춘 경우(뽀모도로 휴식, 집중 모드 이탈)도 화면 버튼이 따라가게 */
-                const state = msg.slice(6);
-                if (state !== timerState) {
-                    showTimerState(state);
-                }
-            } else if (msg.startsWith("focus:")) {
-                const value = msg.slice(6);
-                if (value === "left") {
-                    leftWarning = true;
-                    showTimerState(timerState);
-                } else {
-                    btnFocus.setAttribute("aria-pressed", String(value === "on"));
-                }
-            } else if (msg.startsWith("pomo:")) {
-                const parts = msg.split(":");   // ["pomo", "1500", "focus", "1", "on"]
-                showPomo(Number(parts[1]), parts[2] === "rest", Number(parts[3]), parts[4] === "on");
-            } else if (msg.startsWith("week:")) {
-                /* 월~일 공부 시간(시간 단위)을 쉼표로 구분해서 받음 */
-                showWeek(msg.slice(5).split(",").map(Number));
-            } else if (msg.startsWith("goal:")) {
-                const parts = msg.split(":");   // ["goal", "퍼센트", "목표분"]
-                goalMinutes = Number(parts[2]);
-                showGoal(Number(parts[1]));
-            }
+        if (typeof msg !== "string") {
+        return;
+        }
+        if (msg.startsWith("time:")) {
+        showStudyTime(msg.slice(5));
+        } else if (msg.startsWith("music:")) {
+        setMusic(msg.slice(6));
+        } else if (msg.startsWith("state:")) {
+        const state = msg.slice(6);
+        if (state !== timerState) {
+        showTimerState(state);
+        }
+        } else if (msg.startsWith("focus:")) {
+        const value = msg.slice(6);
+        if (value === "left") {
+        leftWarning = true;
+        showTimerState(timerState);
+        } else {
+        btnFocus.classList.toggle("active", value === "on");
+        }
+        } else if (msg.startsWith("pomo:")) {
+        const parts = msg.split(":");
+        showPomo(Number(parts[1]), parts[2] === "rest", Number(parts[3]), parts[4] === "on");
+        } else if (msg.startsWith("week:")) {
+        showWeek(msg.slice(5).split(",").map(Number));
+        } else if (msg.startsWith("goal:")) {
+        const parts = msg.split(":");
+        goalMinutes = Number(parts[2]);
+        showGoal(Number(parts[1]));
+        }
         }
 
         if (inWebView) {
-            window.chrome.webview.addEventListener("message", function (event) {
-                receiveMessage(event.data);
-            });
+        window.chrome.webview.addEventListener("message", function (event) {
+        receiveMessage(event.data);
+        });
         }
 
-        /* ───── 하단 버튼 ───── */
-
+        // 버튼 이벤트
         document.getElementById("btnSettings").addEventListener("click", function () {
-            sendMessage("openSettings");
+        sendMessage("openSettings");
         });
 
         document.getElementById("subject").addEventListener("change", function (event) {
-            sendMessage("subject:" + event.target.value);
+        sendMessage("subject:" + event.target.value);
         });
+
         document.getElementById("btnStats").addEventListener("click", function () {
-            sendMessage("openStats");
+        sendMessage("openStats");
         });
-        /* ───── 배경음악 (YouTube) ─────
-           C#이 설정에 저장된 링크를 music:링크 로 보내면 준비하고, 음악 버튼으로 재생/정지 */
+
+        // 유튜브 배경음악
         const btnMusic = document.getElementById("btnMusic");
         let musicId = "";
         let ytPlayer = null;
         let ytReady = false;
         let musicPlaying = false;
 
-        /* 링크에서 영상 ID(11글자)만 뽑는다
-           watch?v=ID, youtu.be/ID, shorts/ID, embed/ID 모양을 모두 받음 */
         function extractYoutubeId(url) {
-            const found = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
-            return found ? found[1] : "";
+        const found = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);
+        return found ? found[1] : "";
         }
 
         function setMusicPlaying(playing) {
-            musicPlaying = playing;
-            btnMusic.setAttribute("aria-pressed", String(playing));
+        musicPlaying = playing;
+        btnMusic.classList.toggle("active", playing);
         }
 
         function createPlayer() {
-            ytPlayer = new YT.Player("ytPlayer", {
-                width: 320,
-                height: 180,
-                videoId: musicId,
-                playerVars: { controls: 0 },
-                events: {
-                    onStateChange: function (event) {
-                        if (event.data === YT.PlayerState.ENDED) {
-                            ytPlayer.seekTo(0);   // 끝나면 처음부터 반복
-                            ytPlayer.playVideo();
-                            return;
-                        }
-                        setMusicPlaying(event.data === YT.PlayerState.PLAYING);
-                    },
-                    onError: function () {
-                        setMusicPlaying(false);
-                        btnMusic.title = "이 영상은 여기서 재생할 수 없습니다 (삽입 금지 영상일 수 있음)";
-                    }
-                }
-            });
+        ytPlayer = new YT.Player("ytPlayer", {
+        width: 320,
+        height: 180,
+        videoId: musicId,
+        playerVars: { controls: 0 },
+        events: {
+        onStateChange: function (event) {
+        if (event.data === YT.PlayerState.ENDED) {
+        ytPlayer.seekTo(0);
+        ytPlayer.playVideo();
+        return;
+        }
+        setMusicPlaying(event.data === YT.PlayerState.PLAYING);
+        },
+        onError: function () {
+        setMusicPlaying(false);
+        btnMusic.title = "이 영상은 재생할 수 없습니다.";
+        }
+        }
+        });
         }
 
         function setMusic(url) {
-            musicId = extractYoutubeId(url.trim());
-            btnMusic.disabled = musicId === "";
-            btnMusic.title = musicId === ""
-                ? "설정에서 YouTube 링크를 넣으면 재생할 수 있습니다"
-                : "배경음악 재생 / 정지";
-            if (!ytReady) {
-                return;   // 플레이어 준비가 끝나면 onYouTubeIframeAPIReady에서 만든다
-            }
-            if (musicId === "") {
-                if (ytPlayer) ytPlayer.stopVideo();
-                setMusicPlaying(false);
-            } else if (ytPlayer) {
-                ytPlayer.cueVideoById(musicId);   // 바로 틀지 않고 준비만
-                setMusicPlaying(false);
-            } else {
-                createPlayer();
-            }
+        musicId = extractYoutubeId(url.trim());
+        btnMusic.disabled = musicId === "";
+        btnMusic.title = musicId === ""
+        ? "설정에서 YouTube 링크를 넣으면 재생할 수 있습니다"
+        : "배경음악 재생 / 정지";
+        if (!ytReady) {
+        return;
+        }
+        if (musicId === "") {
+        if (ytPlayer) ytPlayer.stopVideo();
+        setMusicPlaying(false);
+        } else if (ytPlayer) {
+        ytPlayer.cueVideoById(musicId);
+        setMusicPlaying(false);
+        } else {
+        createPlayer();
+        }
         }
 
-        /* YouTube 스크립트가 다 불러와지면 YouTube 쪽에서 이 함수를 부른다 */
         window.onYouTubeIframeAPIReady = function () {
-            ytReady = true;
-            if (musicId !== "") {
-                createPlayer();
-            }
+        ytReady = true;
+        if (musicId !== "") {
+        createPlayer();
+        }
         };
 
         const ytScript = document.createElement("script");
@@ -926,30 +878,27 @@
         document.head.appendChild(ytScript);
 
         btnMusic.addEventListener("click", function () {
-            if (!ytPlayer || !ytPlayer.playVideo) {
-                return;
-            }
-            if (musicPlaying) {
-                ytPlayer.pauseVideo();
-            } else {
-                ytPlayer.playVideo();
-            }
+        if (!ytPlayer || !ytPlayer.playVideo) {
+        return;
+        }
+        if (musicPlaying) {
+        ytPlayer.pauseVideo();
+        } else {
+        ytPlayer.playVideo();
+        }
         });
 
         const btnFocus = document.getElementById("btnFocus");
         btnFocus.addEventListener("click", function () {
-            sendMessage("focus:toggle");
+        sendMessage("focus:toggle");
         });
 
         const btnBg = document.getElementById("btnBg");
         btnBg.addEventListener("click", function () {
-            const night = document.body.classList.toggle("night-background");
-            btnBg.setAttribute("aria-pressed", night);
+        document.body.classList.toggle("night-background");
         });
 
-        /* ───── 뽀모도로 ─────
-           계산은 C#(PomodoroForm)이 하고, 화면은 C#이 보낸 상태를 그리기만 한다
-           C#이 보내는 모양: pomo:남은초:rest|focus:회차:on|off */
+        // 뽀모도로
         const pomoSwitch = document.getElementById("btn_P");
         const pomoSwitchText = document.getElementById("pomoSwitchText");
         const pomoTime = document.getElementById("pomoTime");
@@ -959,67 +908,63 @@
         const btnPlus = document.getElementById("btnPlus");
         const btnSkip = document.getElementById("btnSkip");
         const totalRounds = 4;
-        let phaseTotal = 25 * 60;   // 진행 바 계산용: 이번 단계에서 본 가장 큰 남은 초
+        let phaseTotal = 25 * 60;
         let lastPhase = "";
-        let pomoTouched = false;    // 한 번이라도 켰으면 큰 화면 유지
 
         function showPomo(remaining, isRest, round, running) {
-            const phaseKey = (isRest ? "rest" : "focus") + round;
-            if (phaseKey !== lastPhase || remaining > phaseTotal) {
-                phaseTotal = remaining;
-                lastPhase = phaseKey;
-            }
-            if (running) {
-                pomoTouched = true;
-            }
-            const active = pomoTouched || isRest;
+        const phaseKey = (isRest ? "rest" : "focus") + round;
+        if (phaseKey !== lastPhase || remaining > phaseTotal) {
+        phaseTotal = remaining;
+        lastPhase = phaseKey;
+        }
+        const active = running || isRest;
 
-            const m = Math.floor(remaining / 60);
-            const s = remaining % 60;
-            pomoTime.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
-            document.getElementById("pomoFill").style.width =
-                (phaseTotal > 0 ? (1 - remaining / phaseTotal) * 100 : 0) + "%";
+        const m = Math.floor(remaining / 60);
+        const s = remaining % 60;
+        pomoTime.textContent = String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        document.getElementById("pomoFill").style.width =
+        (phaseTotal > 0 ? (1 - remaining / phaseTotal) * 100 : 0) + "%";
 
-            pomoDots.textContent = "";
-            for (let i = 1; i <= totalRounds; i++) {
-                const dot = document.createElement("i");
-                if (i < round || (i === round && isRest)) {
-                    dot.className = "done";
-                } else if (i === round) {
-                    dot.className = "now";
-                }
-                pomoDots.appendChild(dot);
-            }
+        pomoDots.textContent = "";
+        for (let i = 1; i <= totalRounds; i++) {
+        const dot = document.createElement("i");
+        if (i < round || (i === round && isRest)) {
+        dot.className = "done";
+        } else if (i === round) {
+        dot.className = "now";
+        }
+        pomoDots.appendChild(dot);
+        }
 
-            document.body.classList.toggle("pomodoro-on", active);
-            document.body.classList.toggle("pomo-started", isRest);
-            document.body.classList.toggle("pomo-break", isRest);
-            pomoSwitch.setAttribute("aria-checked", String(running));
-            pomoSwitchText.textContent = running ? "켜짐" : "꺼짐";
-            pomoInfo.textContent = active
-                ? (isRest ? "휴식" : "집중") + " · " + round + "/" + totalRounds + "회차"
-                : "집중 25분 · 휴식 5분";
-            document.getElementById("pomoProgress").hidden = !active;
-            pomoDots.hidden = !active;
-            btnMinus.disabled = isRest || remaining <= 300;
-            btnPlus.disabled = isRest;
-            btnSkip.hidden = !isRest;
+        document.body.classList.toggle("pomodoro-on", active);
+        document.body.classList.toggle("pomo-started", isRest);
+        document.body.classList.toggle("pomo-break", isRest);
+        pomoSwitch.classList.toggle("on", running);
+        pomoSwitchText.textContent = running ? "켜짐" : "꺼짐";
+        pomoInfo.textContent = active
+        ? (isRest ? "휴식" : "집중") + " · " + round + "/" + totalRounds + "회차"
+        : "집중 25분 · 휴식 5분";
+        document.getElementById("pomoProgress").hidden = !active;
+        pomoDots.hidden = !active;
+        btnMinus.disabled = isRest || remaining <= 300;
+        btnPlus.disabled = isRest;
+        btnSkip.hidden = !isRest;
         }
 
         btnStart.addEventListener("click", function () {
-            sendMessage("timer:start");
-            showTimerState("running");
+        sendMessage("timer:start");
+        showTimerState("running");
         });
 
         btnPause.addEventListener("click", function () {
-            sendMessage("timer:pause");
-            showTimerState("paused");
+        sendMessage("timer:pause");
+        showTimerState("paused");
         });
 
         btnStop.addEventListener("click", function () {
-            sendMessage("timer:stop");
-            showTimerState("idle");
-            showStudyTime("00:00:00");
+        sendMessage("timer:stop");
+        showTimerState("idle");
+        showStudyTime("00:00:00");
         });
 
         pomoSwitch.addEventListener("click", function () { sendMessage("pomo:toggle"); });
