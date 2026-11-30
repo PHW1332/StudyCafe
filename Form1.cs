@@ -86,6 +86,7 @@ namespace TaskMain
                 webView21.CoreWebView2.NavigationCompleted += (s2, e2) =>
                 {
                     PostToWeb("music:" + Properties.Settings.Default.MusicUrl);
+                    PostToWeb("subjects:" + Properties.Settings.Default.Subjects);
                 };
 
                 string uiFolder = Path.Combine(Application.StartupPath, "ui");
@@ -173,12 +174,15 @@ namespace TaskMain
             Form2 setting = new Form2();
             setting.GoalMinutes = Properties.Settings.Default.GoalMinutes;
             setting.MusicUrl = Properties.Settings.Default.MusicUrl;
+            setting.Subjects = Properties.Settings.Default.Subjects;
             if (setting.ShowDialog(this) == DialogResult.OK)
             {
                 Properties.Settings.Default.MusicUrl = setting.MusicUrl;
                 Properties.Settings.Default.GoalMinutes = setting.GoalMinutes;
+                Properties.Settings.Default.Subjects = setting.Subjects;
                 Properties.Settings.Default.Save();
                 PostToWeb("music:" + setting.MusicUrl);
+                PostToWeb("subjects:" + setting.Subjects);
             }
             dialogOpen = false;
         }

@@ -545,11 +545,7 @@
         <section class="card" id="timerPanel">
             <div class="card-header">
                 <span class="status" id="timerStatus">대기</span>
-                <select id="subject">
-                    <option value="국어" selected>국어</option>
-                    <option value="영어">영어</option>
-                    <option value="수학">수학</option>
-                </select>
+                <select id="subject"></select>
             </div>
             <div class="clock" id="time">00:00<span class="sec">:00</span></div>
             <div class="timer-buttons">
@@ -621,6 +617,10 @@
             <svg class="icon-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1" /></svg>
             <svg class="icon-moon" viewBox="0 0 16 16"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z" /></svg>
             배경
+        </button>
+        <button class="quiet-button" id="btnTheme" type="button">
+            <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M2 11l3.5-3.5 3 3 2-2 3.5 3.5" /></svg>
+            테마
         </button>
         <button class="quiet-button" id="btnMusic" type="button" disabled
                 title="설정에서 YouTube 링크를 넣으면 재생할 수 있습니다">
@@ -767,6 +767,8 @@
         function receiveMessage(msg) {
             if (msg.startsWith("time:")) {
                 showStudyTime(msg.slice(5));
+            } else if (msg.startsWith("subjects:")) {
+                showSubjects(msg.slice(9));
             } else if (msg.startsWith("music:")) {
                 setMusic(msg.slice(6));
             } else if (msg.startsWith("state:")) {
@@ -804,6 +806,31 @@
         document.getElementById("btnSettings").addEventListener("click", function () {
             sendMessage("openSettings");
         });
+
+        // C#이 보낸 과목 목록으로 선택 상자 다시 만들기
+        function showSubjects(text) {
+            const select = document.getElementById("subject");
+            const before = select.value;
+            const names = text.split(",");
+
+            select.innerHTML = "";
+            for (let i = 0; i < names.length; i++) {
+                const name = names[i].trim();
+                if (name === "") continue;
+                const option = document.createElement("option");
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            }
+
+            select.value = before;
+            if (select.value === "") {
+                select.selectedIndex = 0;
+            }
+            if (select.value !== before) {
+                sendMessage("subject:" + select.value);
+            }
+        }
 
         document.getElementById("subject").addEventListener("change", function (event) {
             sendMessage("subject:" + event.target.value);
@@ -909,9 +936,81 @@
             sendMessage("focus:toggle");
         });
 
+        // 배경 테마 (0 기본, 1 미래도시, 2 조선)
+        let theme = 0;
+        let frame = 1;
+
+        const preloaded = [];
+        const preloadNames = ["bg.jpg", "bg2.jpg"];
+        for (let i = 1; i <= 5; i++) {
+            preloadNames.push("CBG_" + i + ".png", "CBG_Night_" + i + ".png",
+                "Joseon_Day_" + i + ".png", "Joseon_Night_" + i + ".png");
+        }
+        for (let i = 0; i < preloadNames.length; i++) {
+            const img = new Image();
+            img.src = preloadNames[i];
+            preloaded.push(img);
+        }
+
+        const frameOrder = [1, 2, 3, 4, 5, 4, 3, 2];
+        let frameIndex = 0;
+
+        function updateBackground() {
+            let isNight = document.body.classList.contains("night-background");
+            let name;
+
+            if (theme === 0) {
+                if (isNight) {
+                    name = "bg2.jpg";
+                } else {
+                    name = "bg.jpg";
+                }
+            } else if (theme === 1) {
+                if (isNight) {
+                    name = "CBG_Night_" + frame + ".png";
+                } else {
+                    name = "CBG_" + frame + ".png";
+                }
+            } else {
+                if (isNight) {
+                    name = "Joseon_Night_" + frame + ".png";
+                } else {
+                    name = "Joseon_Day_" + frame + ".png";
+                }
+            }
+
+            document.body.style.backgroundImage = 'url("' + name + '")';
+        }
+
+        // 켤 때 시각을 보고 낮/밤 정하기
+        let hour = new Date().getHours();
+        document.body.classList.toggle("night-background", hour >= 18 || hour < 6);
+        updateBackground();
+
+        setInterval(function () {
+            frameIndex = frameIndex + 1;
+            if (frameIndex >= frameOrder.length) {
+                frameIndex = 0;
+            }
+            frame = frameOrder[frameIndex];
+            if (theme !== 0) {
+                updateBackground();
+            }
+        }, 150);
+
         const btnBg = document.getElementById("btnBg");
         btnBg.addEventListener("click", function () {
             document.body.classList.toggle("night-background");
+            updateBackground();
+        });
+
+        const btnTheme = document.getElementById("btnTheme");
+        btnTheme.addEventListener("click", function () {
+            theme = theme + 1;
+            if (theme > 2) {
+                theme = 0;
+            }
+            updateBackground();
         });
 
         // 뽀모도로

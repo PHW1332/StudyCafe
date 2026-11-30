@@ -8,5 +8,8 @@
     <Setting Name="MusicUrl" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
     </Setting>
+    <Setting Name="Subjects" Type="System.String" Scope="User">
+      <Value Profile="(Default)">국어, 수학, 영어</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

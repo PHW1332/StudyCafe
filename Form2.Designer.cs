@@ -39,10 +39,16 @@
             this.label3 = new System.Windows.Forms.Label();
             this.groupBox2 = new System.Windows.Forms.GroupBox();
             this.txtMusicUrl = new System.Windows.Forms.TextBox();
+            this.groupBox3 = new System.Windows.Forms.GroupBox();
+            this.lstSubjects = new System.Windows.Forms.ListBox();
+            this.txtSubject = new System.Windows.Forms.TextBox();
+            this.btnAddSubject = new System.Windows.Forms.Button();
+            this.btnRemoveSubject = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numHours)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numMinutes)).BeginInit();
             this.groupBox1.SuspendLayout();
             this.groupBox2.SuspendLayout();
+            this.groupBox3.SuspendLayout();
             this.SuspendLayout();
             // 
             // btnApply
@@ -52,7 +58,7 @@
             this.btnApply.FlatAppearance.BorderSize = 0;
             this.btnApply.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnApply.ForeColor = System.Drawing.SystemColors.ButtonFace;
-            this.btnApply.Location = new System.Drawing.Point(175, 185);
+            this.btnApply.Location = new System.Drawing.Point(174, 366);
             this.btnApply.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnApply.Name = "btnApply";
             this.btnApply.Size = new System.Drawing.Size(86, 29);
@@ -66,7 +72,7 @@
             this.btnCancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.ForeColor = System.Drawing.SystemColors.ControlDarkDark;
-            this.btnCancel.Location = new System.Drawing.Point(267, 185);
+            this.btnCancel.Location = new System.Drawing.Point(266, 366);
             this.btnCancel.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(86, 29);
@@ -157,7 +163,7 @@
             // groupBox2
             // 
             this.groupBox2.Controls.Add(this.txtMusicUrl);
-            this.groupBox2.Location = new System.Drawing.Point(21, 101);
+            this.groupBox2.Location = new System.Drawing.Point(21, 100);
             this.groupBox2.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
             this.groupBox2.Name = "groupBox2";
             this.groupBox2.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4);
@@ -176,6 +182,55 @@
             this.txtMusicUrl.Enter += new System.EventHandler(this.txtMusicUrl_Enter);
             this.txtMusicUrl.Leave += new System.EventHandler(this.txtMusicUrl_Leave);
             // 
+            // groupBox3
+            // 
+            this.groupBox3.Controls.Add(this.btnRemoveSubject);
+            this.groupBox3.Controls.Add(this.btnAddSubject);
+            this.groupBox3.Controls.Add(this.txtSubject);
+            this.groupBox3.Controls.Add(this.lstSubjects);
+            this.groupBox3.Location = new System.Drawing.Point(21, 182);
+            this.groupBox3.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.groupBox3.Name = "groupBox3";
+            this.groupBox3.Padding = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.groupBox3.Size = new System.Drawing.Size(331, 176);
+            this.groupBox3.TabIndex = 10;
+            this.groupBox3.TabStop = false;
+            this.groupBox3.Text = "과목 추가/삭제";
+            // 
+            // lstSubjects
+            // 
+            this.lstSubjects.FormattingEnabled = true;
+            this.lstSubjects.ItemHeight = 15;
+            this.lstSubjects.Location = new System.Drawing.Point(22, 22);
+            this.lstSubjects.Name = "lstSubjects";
+            this.lstSubjects.Size = new System.Drawing.Size(120, 109);
+            this.lstSubjects.TabIndex = 1;
+            // 
+            // txtSubject
+            // 
+            this.txtSubject.Location = new System.Drawing.Point(22, 137);
+            this.txtSubject.Name = "txtSubject";
+            this.txtSubject.Size = new System.Drawing.Size(120, 22);
+            this.txtSubject.TabIndex = 2;
+            // 
+            // btnAddSubject
+            // 
+            this.btnAddSubject.Location = new System.Drawing.Point(164, 136);
+            this.btnAddSubject.Name = "btnAddSubject";
+            this.btnAddSubject.Size = new System.Drawing.Size(75, 23);
+            this.btnAddSubject.TabIndex = 3;
+            this.btnAddSubject.Text = "추가";
+            this.btnAddSubject.UseVisualStyleBackColor = true;
+            // 
+            // btnRemoveSubject
+            // 
+            this.btnRemoveSubject.Location = new System.Drawing.Point(245, 136);
+            this.btnRemoveSubject.Name = "btnRemoveSubject";
+            this.btnRemoveSubject.Size = new System.Drawing.Size(75, 23);
+            this.btnRemoveSubject.TabIndex = 4;
+            this.btnRemoveSubject.Text = "삭제";
+            this.btnRemoveSubject.UseVisualStyleBackColor = true;
+            // 
             // Form2
             // 
             this.AcceptButton = this.btnApply;
@@ -183,7 +238,8 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(245)))), ((int)(((byte)(235)))));
             this.CancelButton = this.btnCancel;
-            this.ClientSize = new System.Drawing.Size(375, 238);
+            this.ClientSize = new System.Drawing.Size(375, 411);
+            this.Controls.Add(this.groupBox3);
             this.Controls.Add(this.groupBox2);
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.btnCancel);
@@ -204,6 +260,8 @@
             this.groupBox1.PerformLayout();
             this.groupBox2.ResumeLayout(false);
             this.groupBox2.PerformLayout();
+            this.groupBox3.ResumeLayout(false);
+            this.groupBox3.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -221,5 +279,10 @@
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.GroupBox groupBox2;
         private System.Windows.Forms.TextBox txtMusicUrl;
+        private System.Windows.Forms.GroupBox groupBox3;
+        private System.Windows.Forms.ListBox lstSubjects;
+        private System.Windows.Forms.Button btnRemoveSubject;
+        private System.Windows.Forms.Button btnAddSubject;
+        private System.Windows.Forms.TextBox txtSubject;
     }
 }

@@ -46,5 +46,17 @@ namespace TaskMain.Properties {
                 this["MusicUrl"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("국어, 수학, 영어")]
+        public string Subjects {
+            get {
+                return ((string)(this["Subjects"]));
+            }
+            set {
+                this["Subjects"] = value;
+            }
+        }
     }
 }
