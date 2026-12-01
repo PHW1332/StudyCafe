@@ -46,6 +46,12 @@ namespace TaskMain
                         pausedByPomodoro = false;
                     }
                 }
+
+                // 다음 단계 자동 시작
+                BeginInvoke(new Action(() =>
+                {
+                    if (!pomo.IsRunning) pomo.Toggle();
+                }));
             };
             weekSeconds = db.GetWeekSeconds(DateTime.Today);
 

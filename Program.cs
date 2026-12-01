@@ -16,7 +16,18 @@ namespace TaskMain
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
+
+            Application.ThreadException += (s, e) => MessageBox.Show(e.Exception.ToString(), "오류");
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => MessageBox.Show(e.ExceptionObject.ToString(), "오류");
+
+            try
+            {
+                Application.Run(new Form1());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.ToString(), "오류");
+            }
         }
     }
 }
